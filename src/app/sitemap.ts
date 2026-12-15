@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { cases as businessCases } from "@/lib/business/catalog";
 import { articles } from "@/lib/content";
 import { listRequests } from "@/lib/network/db";
 import { siteConfig } from "@/lib/site";
@@ -9,6 +10,7 @@ export const revalidate = 600;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = [
     "",
+    "/business",
     "/tools",
     "/tools/fileproof",
     "/tools/imageproof",
@@ -83,6 +85,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             : "2026-05-02",
       ),
     })),
+    ...businessCases.map((item) => ({ url: new URL(`/business/cases/${item.id}`, siteConfig.domain).toString(), lastModified: new Date("2026-12-15") })),
     ...requestEntries,
     ...articles.map((article) => ({
       url: new URL(`/articles/${article.slug}`, siteConfig.domain).toString(),
