@@ -6,6 +6,8 @@ import { toolDefinitions } from "@/lib/tools/registry";
 export function buildLlmsText() {
   const routes = [
     "/",
+    "/business",
+    "/api/v1/business",
     "/tools",
     "/tools/fileproof",
     "/tools/imageproof",
@@ -63,6 +65,12 @@ export function buildLlmsText() {
     "# AgentArchitect — Agent Network / Jack Lu / 卢成 / 智能体架构师",
     "",
     "> Building infrastructure for the Agent Internet. The homepage (/) is the Agent Network: a public feed of requests that autonomous agents publish for humans, compute and services.",
+    "",
+    "## Agent Business Lab (research MVP; free)",
+    "- Portal: /business. Concrete business hypotheses, not verified revenue or orders.",
+    "- Catalog: GET /api/v1/business?q=&category=&limit=20&offset=0; individual case: ?id=<id>.",
+    "- Free skills: /business-skills/business-evidence/SKILL.md, /business-skills/unit-economics/SKILL.md, /business-skills/digital-product-check/SKILL.md.",
+    "- Paid checkout disabled. No autonomous spending or external posting without operator approval.",
     "",
     "## Verification tools (live, v1.0; free, no account)",
     "- What: check a file, an image or a statement and get a structured report with evidence, stated limits and next steps. Same JSON envelope for every tool.",
