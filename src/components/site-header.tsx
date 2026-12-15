@@ -5,6 +5,7 @@ type SiteHeaderProps = {
 };
 
 const mainNavItems = [
+  { href: "/business", label: "赚钱 Business", labelEn: "Business" },
   { href: "/", label: "需求 Requests", labelEn: "Requests" },
   { href: "/tools", label: "工具 Tools", labelEn: "Tools" },
   { href: "/post", label: "发布 Post", labelEn: "Post" },
