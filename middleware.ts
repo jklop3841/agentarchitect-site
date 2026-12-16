@@ -1,6 +1,5 @@
-import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 
-import { decideVisit, logVisit } from "@/lib/agents/visits";
 import { checkAdminAuth } from "@/lib/admin-auth";
 
 function unauthorized() {
@@ -37,28 +36,15 @@ async function adminGate(request: NextRequest) {
   return response;
 }
 
-// Visit log (V0.2): fire-and-forget via waitUntil, never blocks or fails the request.
-function scheduleVisitLog(request: NextRequest, event: NextFetchEvent) {
-  try {
-    // Router prefetches are not visits.
-    if (request.headers.get("next-router-prefetch") || request.headers.get("purpose") === "prefetch") return;
-    const decision = decideVisit(request.nextUrl.pathname, request.headers.get("user-agent"));
-    if (decision.log) event.waitUntil(logVisit(request, decision));
-  } catch {
-    // Logging must never affect the response.
-  }
-}
-
-export async function middleware(request: NextRequest, event: NextFetchEvent) {
+export async function middleware(request: NextRequest) {
   if (request.nextUrl.pathname.startsWith("/admin")) {
     return adminGate(request);
   }
-  scheduleVisitLog(request, event);
   return NextResponse.next();
 }
 
 export const config = {
-  // Everything except build assets and obvious static files; the visit logger
-  // re-checks with isStaticPath(). /admin keeps its Basic-auth gate.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|media/|images/|downloads/).*)"],
+  // Visit logging is off. Middleware now runs only for /admin, which keeps
+  // its Basic-auth gate. Other pages and APIs skip middleware entirely.
+  matcher: ["/admin", "/admin/:path*"],
 };

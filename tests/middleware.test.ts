@@ -54,7 +54,7 @@ describe("bot detection", () => {
 });
 
 describe("middleware", () => {
-  it("logs a bot visit via waitUntil with a hashed IP only", async () => {
+  it("does not log visits from middleware", async () => {
     const fetchMock = vi.fn(async () => new Response(null, { status: 201 }));
     vi.stubGlobal("fetch", fetchMock);
     const ev = event();
@@ -63,14 +63,13 @@ describe("middleware", () => {
       ev as never,
     );
     expect(response.status).toBe(200);
-    expect(ev.waitUntil).toHaveBeenCalledTimes(1);
-    await Promise.all(ev.pending);
-    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toBe("https://db.example.test/rest/v1/agent_visits");
-    const row = JSON.parse(String(init.body));
-    expect(row).toMatchObject({ path: "/skill.md", method: "GET", bot_name: "ClaudeBot", is_known_ai_bot: true, agent_endpoint: true, referer_host: "chat.example.com" });
-    expect(row.ip_hash).toMatch(/^[0-9a-f]{64}$/);
-    expect(String(init.body)).not.toContain("198.51.100.23");
+    expect(ev.waitUntil).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("matches only /admin", async () => {
+    const { config } = await import("../middleware");
+    expect(config.matcher).toEqual(["/admin", "/admin/:path*"]);
   });
 
   it("never logs static assets", async () => {
